@@ -414,8 +414,10 @@ def test_cricketverse_hub_live_streams_and_prefs(tmp_path):
     u = verify_session_token(tok, db_path=db_file)
     assert u is not None and u.email == "sam@cv.com"
 
-    html = render_cricketverse_html()
+    html = render_cricketverse_html("https://cricketverse.example.com", "gv_token_123")
     assert "CRICKET" in html and "/ws/live" in html
+    assert 'name="google-site-verification" content="gv_token_123"' in html
+    assert 'rel="canonical" href="https://cricketverse.example.com/"' in html
 
     from app import HUB
     serialized = HUB.serialized_matches()

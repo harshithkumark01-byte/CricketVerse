@@ -41,8 +41,18 @@ Sports Live/
 ```powershell
 cd "d:\project\Sports Live"
 .\.venv\Scripts\activate
-streamlit run app.py
+uvicorn app:asgi_app --host 0.0.0.0 --port 8501
 ```
+
+## Public Cloud Deployment & Google Search Visibility
+
+1. **Deploy publicly** (e.g. Render Web Service via `render.yaml` or Railway/Fly):
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app:asgi_app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/health`
+   - Add environment variables (`CRICKET_API_KEY`, `SPORTMONKS_API_KEY`, `OWNER_EMAIL`, and `GOOGLE_SITE_VERIFICATION` when obtained).
+2. **Submit to Google Search Console:**
+   - Open Google Search Console (`https://search.google.com/search-console`), add your deployed public URL (e.g. `https://cricketverse.onrender.com`), verify ownership using the `GOOGLE_SITE_VERIFICATION` env var, and submit `https://<your-domain>/sitemap.xml` (`/robots.txt` and `/sitemap.xml` are served automatically).
 
 ## Run Tests
 

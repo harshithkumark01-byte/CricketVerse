@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Set
 from dotenv import load_dotenv
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 import uvicorn
@@ -335,8 +335,30 @@ def _current_user(request: Request) -> Optional[UserAccount]:
     return verify_session_token(token)
 
 
-async def homepage(_request: Request) -> HTMLResponse:
-    return HTMLResponse(render_cricketverse_html())
+async def homepage(request: Request) -> HTMLResponse:
+    base_url = str(request.base_url).rstrip("/")
+    g_verify = (os.getenv("GOOGLE_SITE_VERIFICATION") or "").strip()
+    return HTMLResponse(render_cricketverse_html(base_url=base_url, google_verification=g_verify))
+
+
+async def healthcheck(_request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "service": "CRICKETVERSE"})
+
+
+async def robots_txt(request: Request) -> PlainTextResponse:
+    base_url = str(request.base_url).rstrip("/")
+    return PlainTextResponse(f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n")
+
+
+async def sitemap_xml(request: Request) -> Response:
+    base_url = str(request.base_url).rstrip("/")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{base_url}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>\n'
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
 
 
 async def api_bootstrap(request: Request) -> JSONResponse:
@@ -583,6 +605,9 @@ async def ws_live(websocket: WebSocket) -> None:
 
 routes = [
     Route("/", homepage),
+    Route("/health", healthcheck),
+    Route("/robots.txt", robots_txt),
+    Route("/sitemap.xml", sitemap_xml),
     Route("/api/bootstrap", api_bootstrap),
     Route("/api/matches/{match_id}", api_match_detail),
     Route("/api/matches/{match_id}/control", api_match_control, methods=["POST"]),
@@ -602,5 +627,5 @@ routes = [
 asgi_app = Starlette(routes=routes, lifespan=lifespan)
 
 if __name__ == "__main__":
-    uvicorn.run(asgi_app, host="0.0.0.0", port=8501)
+    uvicorn.run(asgi_app, host="0.0.0.0", port=int(os.getenv("PORT", "8501")))
 

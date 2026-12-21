@@ -501,14 +501,36 @@ def build_theme_css(theme_name: str = "Light") -> str:
     """
 
 
-def render_cricketverse_html() -> str:
+def render_cricketverse_html(base_url: str = "", google_verification: str = "") -> str:
     """Return the complete CRICKETVERSE React + Tailwind CSS single-page application."""
-    return r"""<!DOCTYPE html>
+    canon = f'<link rel="canonical" href="{base_url}/" />' if base_url else ""
+    gv_meta = f'<meta name="google-site-verification" content="{google_verification}" />' if google_verification else ""
+    og_url = f'<meta property="og:url" content="{base_url}/" />' if base_url else ""
+    seo_head = "\n".join(x for x in (canon, gv_meta, og_url) if x)
+    html_doc = r"""<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRICKETVERSE — Ultimate Live Cricket Platform</title>
+  <title>CRICKETVERSE — Live Cricket Scores, Ball-by-Ball Commentary, IPL &amp; World Cup</title>
+  <meta name="description" content="CRICKETVERSE is a live cricket platform featuring real-time ball-by-ball scoreboards, live video streams, official JioHotstar &amp; ICC.tv links, World Cup &amp; IPL standings, match highlights, news, and player stats." />
+  <meta name="keywords" content="CRICKETVERSE, live cricket score, ball by ball cricket commentary, IPL live, World Cup live, cricket highlights, JioHotstar cricket, cricket news, cricket stats" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CRICKETVERSE — Ultimate Live Cricket Platform" />
+  <meta property="og:description" content="Live cricket scores, real-time ball-by-ball commentary, live TV streams, IPL &amp; World Cup hubs, match highlights, and player stats." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CRICKETVERSE — Ultimate Live Cricket Platform" />
+  <meta name="twitter:description" content="Follow every ball live, watch cricket highlights, check IPL &amp; World Cup standings, and explore player profiles." />
+  __SEO_HEAD__
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "CRICKETVERSE",
+    "description": "Live cricket scores, ball-by-ball commentary, live video streaming, World Cup & IPL coverage, match highlights, news, and player statistics."
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -2790,5 +2812,12 @@ def render_cricketverse_html() -> str:
 
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
+  <noscript>
+    <main style="padding:2rem;font-family:sans-serif;max-width:900px;margin:auto;">
+      <h1>CRICKETVERSE — Live Cricket Scores, World Cup &amp; IPL</h1>
+      <p>Follow live ball-by-ball cricket commentary, live broadcasts, IPL &amp; ICC World Cup points tables, match highlights, cricket news, and player statistics.</p>
+    </main>
+  </noscript>
 </body>
 </html>"""
+    return html_doc.replace("__SEO_HEAD__", seo_head)

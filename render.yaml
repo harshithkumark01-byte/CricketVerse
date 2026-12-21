@@ -1,0 +1,21 @@
+﻿services:
+  - type: web
+    name: cricketverse
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:asgi_app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CRICKET_API_PROVIDER
+        value: auto
+      - key: CRICKET_API_KEY
+        sync: false
+      - key: SPORTMONKS_API_KEY
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: SIGNUP_WEBHOOK_URL
+        sync: false
