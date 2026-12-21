@@ -335,10 +335,22 @@ def _current_user(request: Request) -> Optional[UserAccount]:
     return verify_session_token(token)
 
 
+def _public_base_url(request: Request) -> str:
+    base = str(request.base_url).rstrip("/")
+    fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if fwd_proto == "https" and base.startswith("http://"):
+        base = "https://" + base[len("http://"):]
+    return base
+
+
 async def homepage(request: Request) -> HTMLResponse:
-    base_url = str(request.base_url).rstrip("/")
-    g_verify = (os.getenv("GOOGLE_SITE_VERIFICATION") or "").strip()
+    base_url = _public_base_url(request)
+    g_verify = (os.getenv("GOOGLE_SITE_VERIFICATION") or "6AydKrl0ab2D-Zjr2P7brKr9R6C3rZpuRpUjZSqz1eI").strip()
     return HTMLResponse(render_cricketverse_html(base_url=base_url, google_verification=g_verify))
+
+
+async def google_verify_file(_request: Request) -> PlainTextResponse:
+    return PlainTextResponse("google-site-verification: google6e440957cd31dcff.html")
 
 
 async def healthcheck(_request: Request) -> JSONResponse:
@@ -346,12 +358,12 @@ async def healthcheck(_request: Request) -> JSONResponse:
 
 
 async def robots_txt(request: Request) -> PlainTextResponse:
-    base_url = str(request.base_url).rstrip("/")
+    base_url = _public_base_url(request)
     return PlainTextResponse(f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n")
 
 
 async def sitemap_xml(request: Request) -> Response:
-    base_url = str(request.base_url).rstrip("/")
+    base_url = _public_base_url(request)
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -605,6 +617,7 @@ async def ws_live(websocket: WebSocket) -> None:
 
 routes = [
     Route("/", homepage),
+    Route("/google6e440957cd31dcff.html", google_verify_file),
     Route("/health", healthcheck),
     Route("/robots.txt", robots_txt),
     Route("/sitemap.xml", sitemap_xml),
