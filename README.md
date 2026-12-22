@@ -1,6 +1,8 @@
-# 🏏 Sports Live — Cricket AI & Analytics Platform
+# 🏏 CRICKETVERSE — Ultimate Live Cricket Platform
 
-An interactive T20 Cricket Live Analytics & AI Dashboard built with **Python**, **Streamlit**, **Plotly**, and **scikit-learn**.
+**Live Website:** https://cricketverse-dyy0.onrender.com/
+
+A real-time cricket platform built with **Starlette ASGI**, **WebSockets**, **React 18**, **Tailwind CSS**, **CricAPI / Sportmonks**, and **scikit-learn** — featuring live ball-by-ball scoreboards, live video streams, official JioHotstar / ICC.tv / FanCode portals, World Cup & IPL hubs, match highlights, news, player stats, and owner sign-up notifications.
 
 ## Core Features
 

@@ -1,0 +1,13 @@
+﻿name: Keep Render Warm
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping CRICKETVERSE health endpoint
+        run: curl -fsS --max-time 60 https://cricketverse-dyy0.onrender.com/health
