@@ -1,4 +1,4 @@
-﻿name: Keep Render Warm
+name: Keep Render Warm
 
 on:
   schedule:
@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping CRICKETVERSE health endpoint
-        run: curl -fsS --max-time 60 https://cricketverse-dyy0.onrender.com/health
+        run: curl -fsS --retry 3 --retry-delay 15 --retry-all-errors --max-time 90 https://cricketverse-dyy0.onrender.com/health
